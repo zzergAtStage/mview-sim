@@ -1,0 +1,80 @@
+
+networks:
+  mvnet:
+
+volumes:
+  oradata:
+  minio_data:
+  minio_config:
+
+services:
+  db:
+    # Option A (official, requires Oracle login): container-registry.oracle.com/database/express:21.3.0-xe
+    # Option B (easier for labs): gvenzl/oracle-xe:21-slim
+    image: gvenzl/oracle-xe:21-slim
+    container_name: mv-db
+    environment:
+      - ORACLE_PASSWORD=${ORACLE_PASSWORD}
+      - ORACLE_DATABASE=XE
+      - APP_USER=MVOWNER
+      - APP_USER_PASSWORD=${MVOWNER_PASSWORD}
+      - ORACLE_CHARACTERSET=AL32UTF8
+    ports:
+      - "1521:1521"
+    volumes:
+      - oradata:/opt/oracle/oradata
+      - ./db/init:/container-entrypoint-initdb.d
+    networks: [mvnet]
+
+  minio:
+    image: minio/minio:latest
+    container_name: mv-minio
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"  # S3 API
+      - "9001:9001"  # Console
+    volumes:
+      - minio_data:/data
+      - minio_config:/root/.minio
+    networks: [mvnet]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: mv-idp
+    command: start-dev --http-port=8080
+    environment:
+      - KEYCLOAK_ADMIN=${KC_ADMIN}
+      - KEYCLOAK_ADMIN_PASSWORD=${KC_PASSWORD}
+    ports:
+      - "8081:8080"
+    networks: [mvnet]
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: mv-mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks: [mvnet]
+
+  wildfly:
+    image: jboss/wildfly:22.0.1.Final
+    container_name: mv-app
+    environment:
+      - JAVA_OPTS=-Xms512m -Xmx1024m
+    ports:
+      - "8080:8080"
+      - "9990:9990"    # mgmt
+    volumes:
+      # Drop your app .war into deployments/ and it will auto-deploy
+      - ./wildfly/deployments:/opt/jboss/wildfly/standalone/deployments
+      # Mount Oracle JDBC driver (you must download ojdbc8.jar from Oracle)
+      - ./wildfly/ojdbc/ojdbc8.jar:/opt/jboss/wildfly/standalone/deployments/ojdbc8.jar:ro
+    depends_on:
+      - db
+      - minio
+      - keycloak
+    networks: [mvnet]
