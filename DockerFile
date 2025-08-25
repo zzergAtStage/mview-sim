@@ -1,0 +1,9 @@
+# Build stage (Java 8)
+FROM maven:3.8.8-eclipse-temurin-8 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q -e -DskipTests dependency:go-offline
+COPY src ./src
+RUN mvn -q -DskipTests package
+
+# Result: /app/target/mv-sim.war
