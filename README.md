@@ -2,6 +2,8 @@
 
 A simple web application that simulates basic document viewing functionality with Oracle DB backend and MinIO storage.
 
+> **Security Notice**: This application is a simulation/prototype and does not implement full security measures. It should not be used in production environments without proper security hardening and review.
+
 ## Overview
 
 This application provides:
@@ -21,6 +23,14 @@ This application provides:
 ## Quick Start
 
 1. Copy `.env.example` to `.env` and adjust passwords if needed
+```text
+ORACLE_PASSWORD=SecretPwd1!
+MVOWNER_PASSWORD=SecretPwd1!
+MINIO_ROOT_USER=admin
+MINIO_ROOT_PASSWORD=AdminSecret1!
+KC_ADMIN=admin
+KC_PASSWORD=AdminSecret1!
+```
 
 2. Start the infrastructure:
 ```bash
