@@ -14,7 +14,7 @@ public abstract class ServletBase extends HttpServlet {
   public void init(ServletConfig config) {
     try {
       InitialContext ic = new InitialContext();
-      ds = (DataSource) ic.lookup("java:/jdbc/MVDS");
+      ds = (DataSource) ic.lookup("java:jboss/datasources/OracleDS");
 
       String ep  = config.getServletContext().getInitParameter("minio.endpoint");
       String ak  = config.getServletContext().getInitParameter("minio.accessKey");

@@ -61,18 +61,18 @@ services:
     networks: [mvnet]
 
   wildfly:
-    image: jboss/wildfly:22.0.1.Final
+    build: ./wildfly
     container_name: mv-app
     environment:
-      - JAVA_OPTS=-Xms512m -Xmx1024m
+      - JAVA_OPTS=-Xms512m -Xmx1024m # -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:8787
+      # IMPORTANT: No DEBUG / WILDFLY_DEBUG vars
+      - MVOWNER_PASSWORD=${MVOWNER_PASSWORD}
     ports:
       - "8080:8080"
-      - "9990:9990"    # mgmt
+      - "9990:9990"
+      - "8787:8787"     # Debug
     volumes:
-      # Drop your app .war into deployments/ and it will auto-deploy
       - ./wildfly/deployments:/opt/jboss/wildfly/standalone/deployments
-      # Mount Oracle JDBC driver (you must download ojdbc8.jar from Oracle)
-      - ./wildfly/ojdbc/ojdbc8.jar:/opt/jboss/wildfly/standalone/deployments/ojdbc8.jar:ro
     depends_on:
       - db
       - minio

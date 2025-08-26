@@ -1,0 +1,28 @@
+connect
+
+module add --name=com.oracle.jdbc --resources=/opt/jboss/wildfly/ext-libs/ojdbc8.jar --dependencies=javax.api,javax.transaction.api
+
+/subsystem=datasources/jdbc-driver=oracle:add(driver-name=oracle,driver-module-name=com.oracle.jdbc,driver-xa-datasource-class-name=oracle.jdbc.xa.client.OracleXADataSource)
+
+data-source add \
+    --name=OracleDS \
+    --jndi-name=java:jboss/datasources/OracleDS \
+    --driver-name=oracle \
+    --connection-url=jdbc:oracle:thin:@mv-db:1521/XEPDB1 \
+    --user-name=MVOWNER \
+    --password=SecretPwd1! \
+    --validate-on-match=true \
+    --background-validation=false \
+    --valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.oracle.OracleValidConnectionChecker \
+    --exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.oracle.OracleExceptionSorter
+
+/subsystem=datasources/data-source=OracleDS:write-attribute(name=min-pool-size,value=5)
+/subsystem=datasources/data-source=OracleDS:write-attribute(name=max-pool-size,value=20)
+/subsystem=datasources/data-source=OracleDS:write-attribute(name=pool-prefill,value=true)
+/subsystem=datasources/data-source=OracleDS:enable
+
+# Test the connection (only use this when you're sure Oracle is ready)
+/subsystem=datasources/data-source=OracleDS:test-connection-in-pool
+
+:reload
+exit
